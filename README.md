@@ -31,9 +31,23 @@ Structured JSON zap logger construction: dual output (stdout + daily-rotated
 local file), buffered file writes, consistent field encoding.
 
 ```go
-log := logger.New(cfg.LogLevel, logger.Config{Dir: "logs"})
+log := logger.FromEnv(logger.Config{Dir: "logs"})
 defer log.Sync()
 ```
+
+Verbosity is the same for every service, set from the environment:
+
+| `DEBUG` | `LOG_LEVEL` | Application log level |
+|---|---|---|
+| unset / `false` | unset | `warn` (warn + error only) |
+| `true` | unset | `debug` (everything) |
+| any | `debug` / `info` / `warn` / `error` | that level (explicit override wins) |
+| any | empty or invalid | ignored: `DEBUG=true` → `debug`, otherwise `warn` |
+
+An empty or mistyped value never falls back to `debug`. HTTP request/response
+logs are written through `NewAccess` and are **never** filtered by this level,
+so with `DEBUG=false` a service still logs every request and response plus any
+application warnings and errors.
 
 ### `metrics`
 

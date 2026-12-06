@@ -13,8 +13,8 @@ func TestParseLevel_ValidAndInvalid(t *testing.T) {
 		"info":  zapcore.InfoLevel,
 		"WARN":  zapcore.WarnLevel,
 		"error": zapcore.ErrorLevel,
-		"":      zapcore.InfoLevel,  // zap's UnmarshalText treats "" as info
-		"bogus": zapcore.DebugLevel, // genuinely invalid text falls back to debug
+		"":      zapcore.WarnLevel, // empty must never turn verbose logging on
+		"bogus": zapcore.WarnLevel, // invalid text falls back to warn, not debug
 	}
 	for input, want := range cases {
 		if got := parseLevel(input); got != want {

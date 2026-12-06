@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 	"sync"
 	"time"
 
@@ -59,7 +58,9 @@ func (c Config) flushInterval() time.Duration {
 
 // New creates a structured JSON logger that writes to both stdout and a
 // daily-rotated file under cfg.Dir. level is a zap level name ("debug",
-// "info", "warn", "error"); an unrecognized value defaults to debug.
+// "info", "warn", "error"); an empty or unrecognized value defaults to warn.
+// Most services should call FromEnv instead, which derives the level from the
+// DEBUG and LOG_LEVEL environment variables.
 func New(level string, cfg Config) *zap.Logger {
 	zapLevel := parseLevel(level)
 	encoderCfg := newEncoderConfig()
@@ -110,12 +111,11 @@ func LogFilePath(cfg Config) string {
 	return filepath.Join(cfg.dir(), fmt.Sprintf("log-%s.log", time.Now().Format(dateFormat)))
 }
 
+// parseLevel converts a level name to a zap level. An empty or unrecognized
+// value falls back to warn (never debug), matching ResolveLevel.
 func parseLevel(level string) zapcore.Level {
-	var zapLevel zapcore.Level
-	if err := zapLevel.UnmarshalText([]byte(strings.TrimSpace(level))); err != nil {
-		zapLevel = zapcore.DebugLevel
-	}
-	return zapLevel
+	lvl, _ := parseExplicitLevel(level)
+	return lvl
 }
 
 func newEncoderConfig() zapcore.EncoderConfig {
