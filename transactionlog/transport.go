@@ -12,6 +12,7 @@ import (
 
 	"github.com/SaipulImdn/pixora-module/reqid"
 	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
 )
 
 type loggedTransport struct {
@@ -34,11 +35,35 @@ func InstallDefaultTransport(service string, logger *zap.Logger) {
 }
 
 // NewTransport wraps a custom transport with the same service-hop logging.
+//
+// Outgoing-call events are request/response logs, like the inbound access log,
+// so they are emitted regardless of the logger's level: with DEBUG off a
+// service still records every downstream call. Only the level filter is
+// bypassed; the logger's sinks and encoding are unchanged.
 func NewTransport(service string, logger *zap.Logger, base http.RoundTripper) http.RoundTripper {
 	if base == nil {
 		base = http.DefaultTransport
 	}
+	if logger != nil {
+		logger = logger.WithOptions(zap.WrapCore(func(core zapcore.Core) zapcore.Core {
+			return alwaysEnabledCore{core}
+		}))
+	}
 	return &loggedTransport{service: service, logger: logger, base: base}
+}
+
+// alwaysEnabledCore reports every level as enabled and writes straight to the
+// wrapped core, skipping that core's own level check.
+type alwaysEnabledCore struct{ zapcore.Core }
+
+func (alwaysEnabledCore) Enabled(zapcore.Level) bool { return true }
+
+func (c alwaysEnabledCore) With(fields []zapcore.Field) zapcore.Core {
+	return alwaysEnabledCore{c.Core.With(fields)}
+}
+
+func (c alwaysEnabledCore) Check(entry zapcore.Entry, checked *zapcore.CheckedEntry) *zapcore.CheckedEntry {
+	return checked.AddCore(entry, c)
 }
 
 func (t *loggedTransport) RoundTrip(request *http.Request) (*http.Response, error) {
