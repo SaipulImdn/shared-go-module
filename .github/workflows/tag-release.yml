@@ -2,7 +2,7 @@ name: Tag Go module release
 
 on:
   push:
-    branches: [main]
+    branches: [master]
     paths: [version.txt]
 
 permissions:
