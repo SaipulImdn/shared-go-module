@@ -71,7 +71,7 @@ set belongs here.
 The common structured event schema and outbound HTTP transport. Events use
 Jakarta timestamps and include `trx_type`, `trx_feature`, `service`,
 `time_in`, `time_out`, `time_response`, `request_id`, `session_id`,
-`username`, `user_id`, `rc`, `http_code`, `request_header`, `request_body`,
+`username`, `user_id`, `response_code`, `response_desc`, `http_code`, `request_header`, `request_body`,
 and `response_body`. JSON capture is capped at 4 KiB; credentials are removed
 and account/payment identifiers are masked. Binary, unknown-length, and
 oversized bodies are represented by an omission marker and byte count.
@@ -117,7 +117,7 @@ trusted-proxy-validated extractor rather than using this package's.
 
 ## Request/response logging (transactionlog + accesslog)
 
-Every request logs one JSON line with `rc`/`response_code`, `response_desc`, `http_code`, and the
+Every request logs one JSON line with `response_code`, `response_desc`, `http_code`, and the
 request and response bodies. JSON bodies are logged **in full** up to `LOG_BODY_LIMIT_BYTES`
 (default 65536, clamped 1024..98304 so a line stays under Loki's 256 KiB limit). Larger bodies
 are logged as `{"omitted":"body exceeds log limit","size":N,"limit":L,"preview":"<first 2 KiB>"}`.
