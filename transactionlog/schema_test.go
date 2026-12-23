@@ -25,8 +25,8 @@ func event(status int, rc string, req, resp string) Event {
 func TestEventCarriesResponseCodeDescAndFullBody(t *testing.T) {
 	resp := `{"response_code":"IT","response_desc":"Invalid or expired token.","response_data":{"items":[1,2,3]}}`
 	e := event(200, "IT", `{"name":"a"}`, resp)
-	if e.RC != "IT" || e.ResponseCode != "IT" || e.ResponseDesc != "Invalid or expired token." {
-		t.Fatalf("rc=%q code=%q desc=%q", e.RC, e.ResponseCode, e.ResponseDesc)
+	if e.ResponseCode != "IT" || e.ResponseDesc != "Invalid or expired token." {
+		t.Fatalf("code=%q desc=%q", e.ResponseCode, e.ResponseDesc)
 	}
 	if !strings.Contains(e.ResponseBody, `"items":[1,2,3]`) {
 		t.Fatalf("full response body expected, got %s", e.ResponseBody)

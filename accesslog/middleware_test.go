@@ -152,8 +152,8 @@ func TestMiddleware_LogsResponseCodeDescAndFullBody(t *testing.T) {
 	handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/api/v1/x", nil))
 
 	m := logLine(t, logs)
-	if m["rc"] != "01" || m["response_code"] != "01" || m["response_desc"] != "Invalid or expired token." {
-		t.Errorf("rc=%v response_code=%v response_desc=%v", m["rc"], m["response_code"], m["response_desc"])
+	if _, hasRC := m["rc"]; hasRC || m["response_code"] != "01" || m["response_desc"] != "Invalid or expired token." {
+		t.Errorf("rc present=%v response_code=%v response_desc=%v", hasRC, m["response_code"], m["response_desc"])
 	}
 	// JSON is re-encoded (keys sorted), so compare content, not bytes.
 	if got, _ := m["response_body"].(string); !strings.Contains(got, strings.Repeat("z", 12000)) || strings.Contains(got, "omitted") {

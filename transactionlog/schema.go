@@ -86,7 +86,6 @@ type Event struct {
 	SessionIDLegacy  string        `json:"sessionId,omitempty"`
 	Username         string        `json:"username"`
 	UserID           string        `json:"user_id"`
-	RC               string        `json:"rc"`
 	ResponseCode     string        `json:"response_code"`
 	ResponseDesc     string        `json:"response_desc"`
 	HTTPCode         int           `json:"http_code"`
@@ -152,7 +151,7 @@ func NewEvent(service, method, path, requestID, sessionID, username, userID stri
 		TimeIn: FormatJakartaTime(started), TimeOut: FormatJakartaTime(finished),
 		TimeResponse: ms, ResponseTime: ms, RequestID: requestID, RequestIDLegacy: requestID,
 		SessionID: sessionID, SessionIDLegacy: sessionID,
-		Username: username, UserID: userID, RC: rc, ResponseCode: rc, ResponseDesc: responseDesc(responseValue),
+		Username: username, UserID: userID, ResponseCode: rc, ResponseDesc: responseDesc(responseValue),
 		HTTPCode: status, RequestHeader: headers,
 		RequestBody: requestValue, ResponseBody: responseValue,
 		RequestBodySize: requestBodySize, ResponseBodySize: responseBodySize,
