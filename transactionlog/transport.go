@@ -158,7 +158,7 @@ func (body *loggedResponseBody) finish() {
 		} else if body.responseSize > int64(DefaultBodyLimit) {
 			responseBody = TruncatedBody(responseBody, body.responseSize)
 		}
-		rc := strconv.Itoa(body.status)
+		rc := CodeWithoutEnvelope(body.status)
 		var envelope struct {
 			ResponseCode      string `json:"response_code"`
 			ResponseCodeCamel string `json:"responseCode"`
