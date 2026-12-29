@@ -177,6 +177,24 @@ func TestMiddleware_BinaryResponsesAreLoggedByTypeAndSize(t *testing.T) {
 	}
 }
 
+func TestMiddleware_FileResponseWithoutEnvelopeLogsCode00(t *testing.T) {
+	for _, tc := range []struct {
+		status int
+		want   string
+	}{{http.StatusOK, "00"}, {http.StatusPartialContent, "00"}, {http.StatusNotFound, "404"}, {http.StatusInternalServerError, "500"}} {
+		logs, mw := newTestMiddleware()
+		handler := mw(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "image/jpeg")
+			w.WriteHeader(tc.status)
+			_, _ = w.Write([]byte("bytes"))
+		}))
+		handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/api/files/x", nil))
+		if got := logLine(t, logs)["response_code"]; got != tc.want {
+			t.Errorf("status %d: response_code = %v, want %s", tc.status, got, tc.want)
+		}
+	}
+}
+
 func TestMiddleware_LogsRequestJSONBodyWithCredentialsMasked(t *testing.T) {
 	logs, mw := newTestMiddleware()
 	handler := mw(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) }))

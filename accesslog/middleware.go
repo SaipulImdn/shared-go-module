@@ -120,7 +120,7 @@ func Middleware(cfg Config) func(http.Handler) http.Handler {
 			duration := finished.Sub(started)
 			responseCode := extractStringField(sw.body, "response_code", "responseCode", "rc")
 			if responseCode == "" {
-				responseCode = strconv.Itoa(sw.status)
+				responseCode = transactionlog.CodeWithoutEnvelope(sw.status)
 			}
 
 			userID := r.Header.Get("X-User-ID")
